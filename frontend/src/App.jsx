@@ -12,7 +12,11 @@ import HydroCompare from './components/HydroCompare';
 import HydroAiForecast from './components/HydroAiForecast';
 import DrainNetPortal from './components/DrainNetPortal';
 import JalMitraCommunity from './components/JalMitraCommunity';
-import { ShieldAlert, MapPin, Waves } from 'lucide-react';
+import HydroVisionLab from './components/HydroVisionLab';
+import HydroAlertCenter from './components/HydroAlertCenter';
+import HydroTimeMachine from './components/HydroTimeMachine';
+import DataExportHub from './components/DataExportHub';
+import { ShieldAlert, MapPin } from 'lucide-react';
 
 function DashboardView({ waterBodies, selectedWaterBody, setSelectedWaterBody, telemetryHistory, liveTicks, onOpenSurveyModal }) {
   return (
@@ -21,7 +25,7 @@ function DashboardView({ waterBodies, selectedWaterBody, setSelectedWaterBody, t
         <div className="lg:col-span-7 space-y-3">
           <div className="flex items-center justify-between">
             <h2 className="text-lg font-extrabold text-white flex items-center gap-2">
-              <MapPin className="w-5 h-5 text-teal-400" />
+              <MapPin className="w-5 h-5 text-cyan-400" />
               Delhi Water Bodies GIS Location Map
             </h2>
             <span className="text-xs text-slate-400">Click marker to inspect live telemetry</span>
@@ -48,7 +52,7 @@ function DashboardView({ waterBodies, selectedWaterBody, setSelectedWaterBody, t
                     onClick={() => setSelectedWaterBody(wb)}
                     className={`p-2.5 rounded-xl border text-left transition flex items-center justify-between ${
                       isSelected
-                        ? 'bg-teal-500/20 border-teal-500/50 text-white shadow-inner'
+                        ? 'bg-cyan-500/20 border-cyan-500/50 text-white shadow-inner'
                         : 'bg-slate-900/60 border-slate-800 text-slate-400 hover:border-slate-700 hover:text-slate-200'
                     }`}
                   >
@@ -57,7 +61,7 @@ function DashboardView({ waterBodies, selectedWaterBody, setSelectedWaterBody, t
                       <div className="text-[10px] text-slate-500 font-mono">{wb.zone}</div>
                     </div>
                     <span className={`text-[10px] font-extrabold px-2 py-0.5 rounded font-mono shrink-0 ${
-                      wb.wqiStatus === 'Critical' ? 'bg-red-500/20 text-red-400' :
+                      wb.wqiStatus === 'Critical' ? 'bg-rose-500/20 text-rose-400' :
                       wb.wqiStatus === 'Poor' ? 'bg-amber-500/20 text-amber-400' :
                       wb.wqiStatus === 'Moderate' ? 'bg-blue-500/20 text-blue-400' :
                       'bg-emerald-500/20 text-emerald-400'
@@ -243,7 +247,7 @@ function MainAppLayout() {
   };
 
   return (
-    <div className="min-h-screen bg-[#030712] text-slate-100 flex flex-col font-sans">
+    <div className="min-h-screen bg-[#020617] text-slate-100 flex flex-col font-sans">
       <Navbar
         sseConnected={sseConnected}
         activeAlertCount={surveys.filter(s => s.status === 'Pending Verification').length}
@@ -251,7 +255,7 @@ function MainAppLayout() {
       />
 
       {recentNotification && (
-        <div className="fixed bottom-6 right-6 z-50 glass-panel-glow border-teal-500/40 p-4 rounded-2xl shadow-2xl flex items-center gap-3 animate-slideUp text-xs font-semibold text-teal-200">
+        <div className="fixed bottom-6 right-6 z-50 glass-panel-glow border-cyan-500/40 p-4 rounded-2xl shadow-2xl flex items-center gap-3 animate-slideUp text-xs font-semibold text-cyan-200">
           <ShieldAlert className="w-5 h-5 text-amber-400 shrink-0 animate-bounce" />
           <span>{recentNotification}</span>
         </div>
@@ -261,10 +265,7 @@ function MainAppLayout() {
         <HeaderStats summary={summary} waterBodies={waterBodies} />
 
         <Routes>
-          <Route
-            path="/"
-            element={<Navigate to="/dashboard" replace />}
-          />
+          <Route path="/" element={<Navigate to="/dashboard" replace />} />
           <Route
             path="/dashboard"
             element={
@@ -295,18 +296,13 @@ function MainAppLayout() {
               </div>
             }
           />
-          <Route
-            path="/compare"
-            element={<HydroCompare waterBodies={waterBodies} />}
-          />
-          <Route
-            path="/ai-forecast"
-            element={<HydroAiForecast waterBodies={waterBodies} />}
-          />
-          <Route
-            path="/drains"
-            element={<DrainNetPortal />}
-          />
+          <Route path="/vision-lab" element={<HydroVisionLab waterBodies={waterBodies} />} />
+          <Route path="/compare" element={<HydroCompare waterBodies={waterBodies} />} />
+          <Route path="/ai-forecast" element={<HydroAiForecast waterBodies={waterBodies} />} />
+          <Route path="/time-machine" element={<HydroTimeMachine waterBodies={waterBodies} />} />
+          <Route path="/alert-center" element={<HydroAlertCenter />} />
+          <Route path="/drains" element={<DrainNetPortal />} />
+          <Route path="/export-hub" element={<DataExportHub />} />
           <Route
             path="/surveys"
             element={
@@ -317,14 +313,8 @@ function MainAppLayout() {
               />
             }
           />
-          <Route
-            path="/restoration"
-            element={<RestorationTracker projects={restorationProjects} />}
-          />
-          <Route
-            path="/community"
-            element={<JalMitraCommunity waterBodies={waterBodies} />}
-          />
+          <Route path="/restoration" element={<RestorationTracker projects={restorationProjects} />} />
+          <Route path="/community" element={<JalMitraCommunity waterBodies={waterBodies} />} />
           <Route
             path="/analytics"
             element={
@@ -351,9 +341,8 @@ function MainAppLayout() {
       <footer className="mt-auto border-t border-slate-800/80 bg-slate-950 py-6 text-xs text-slate-500">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <Waves className="w-4 h-4 text-teal-500" />
             <span className="font-bold text-slate-300">Monitoring of Water Bodies</span>
-            <span>• Online Real-Time Survey & Telemetry System</span>
+            <span>• Online Real-Time Environmental Telemetry & AI System</span>
           </div>
           <div className="font-mono text-[11px] text-slate-400">
             Delhi Jal Board (DJB) • DDA • CPCB • Wetland Authority of Delhi

@@ -194,6 +194,13 @@ const initialData = {
     { id: 'vol-102', name: 'Riya Sen', role: 'Water Quality Student Researcher', lake: 'Sanjay Lake', badge: 'Silver Analyst', reportsSubmitted: 9 },
     { id: 'vol-103', name: 'Vikramjit Singh', role: 'Yamuna Riverbed Cleanup Lead', lake: 'Yamuna Okhla Ghats', badge: 'Eco Hero', reportsSubmitted: 22 }
   ],
+  alertThresholds: {
+    minDO: 2.0,
+    maxBOD: 25.0,
+    maxTurbidity: 60,
+    autoDispatchSms: true,
+    emergencyContacts: ['+91 11 2353 8444 (DJB Control Room)', '+91 11 2381 4334 (CPCB Emergency Cell)']
+  },
   sensors: [
     { id: 'sns-101', waterBodyId: 'wb-1', name: 'Yamuna-Okhla-Buoy-01', type: 'Multiparameter Water Sonde', status: 'Online', battery: 94, signal: '4G-LTE' },
     { id: 'sns-102', waterBodyId: 'wb-1', name: 'Yamuna-Kalindi-Kunj-Node', type: 'Foam & Turbidity Radar', status: 'Warning', battery: 88, signal: '4G-LTE' },
@@ -222,24 +229,6 @@ const initialData = {
       status: 'In Progress',
       assignedAgency: 'Delhi Jal Board Anti-Foam Unit',
       createdAt: new Date(Date.now() - 3600000 * 5).toISOString()
-    },
-    {
-      id: 'srv-1002',
-      waterBodyId: 'wb-5',
-      reporterName: 'Pooja Verma',
-      phone: '+91 91234 56789',
-      category: 'Garbage & Construction Waste',
-      severity: 'High',
-      location: 'Bhalswa Lake Eastern Embankment',
-      lat: 28.7372,
-      lng: 77.1625,
-      description: 'Illegal dumping of plastic waste and construction debris along the water body shore.',
-      aiFoamIndex: '5%',
-      aiAlgaeScore: '64%',
-      photoUrl: 'https://images.unsplash.com/photo-1530587191325-3db32d826c18?auto=format&fit=crop&w=600&q=80',
-      status: 'Pending Verification',
-      assignedAgency: 'MCD Sanitation Department',
-      createdAt: new Date(Date.now() - 3600000 * 18).toISOString()
     }
   ],
   restorationProjects: [
@@ -253,17 +242,6 @@ const initialData = {
       status: 'Under Execution',
       targetCompletion: 'December 2026',
       interventions: ['Constructing 56 MGD Sewage Treatment Plant at Okhla', 'Installing Defoamer Spray Cannons', 'Constructing Wetland Belts']
-    },
-    {
-      id: 'rst-02',
-      waterBodyId: 'wb-4',
-      title: 'Hauz Khas Floating Islands & Treated Effluent Rejuvenation',
-      agency: 'DDA & INTACH',
-      budgetCrores: 12.5,
-      progressPercent: 95,
-      status: 'Near Completion',
-      targetCompletion: 'October 2026',
-      interventions: ['Floating Wetland Bio-Islands', 'Solar Aerators', 'Treated Water Pipeline from Vasant Kunj STP']
     }
   ]
 };

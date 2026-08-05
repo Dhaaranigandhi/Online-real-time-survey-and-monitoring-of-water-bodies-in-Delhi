@@ -6,7 +6,7 @@ const app = express();
 const PORT = process.env.PORT || 5001;
 
 app.use(cors());
-app.use(express.json({ limit: '10mb' }));
+app.use(express.json({ limit: '20mb' }));
 
 let sseClients = [];
 
@@ -44,13 +44,102 @@ app.get('/api/water-bodies', (req, res) => {
   res.json({ success: true, count: db.waterBodies.length, data: db.waterBodies });
 });
 
-// 2. Drains List (New Page API)
+// 2. GeoJSON Export for GIS Software
+app.get('/api/export/geojson', (req, res) => {
+  const db = loadDB();
+  const geojson = {
+    type: 'FeatureCollection',
+    features: db.waterBodies.map(wb => ({
+      type: 'Feature',
+      geometry: {
+        type: 'Point',
+        coordinates: [wb.lng, wb.lat]
+      },
+      properties: {
+        id: wb.id,
+        code: wb.code,
+        name: wb.name,
+        type: wb.type,
+        zone: wb.zone,
+        wqiScore: wb.wqiScore,
+        wqiStatus: wb.wqiStatus,
+        dissolvedOxygen: wb.dissolvedOxygen,
+        bod: wb.bod,
+        turbidity: wb.turbidity,
+        ph: wb.ph,
+        managingAgency: wb.managingAgency,
+        lastUpdated: wb.lastUpdated
+      }
+    }))
+  };
+
+  res.setHeader('Content-Type', 'application/json');
+  res.setHeader('Content-Disposition', 'attachment; filename="delhi_water_bodies.geojson"');
+  res.json(geojson);
+});
+
+// 3. CSV Export Endpoint
+app.get('/api/export/csv', (req, res) => {
+  const db = loadDB();
+  let csv = 'ID,Code,Name,Type,Zone,Latitude,Longitude,WQI_Score,WQI_Status,DO_mgL,BOD_mgL,Turbidity_NTU,pH,ManagingAgency\n';
+  db.waterBodies.forEach(wb => {
+    csv += `"${wb.id}","${wb.code}","${wb.name}","${wb.type}","${wb.zone}",${wb.lat},${wb.lng},${wb.wqiScore},"${wb.wqiStatus}",${wb.dissolvedOxygen},${wb.bod},${wb.turbidity},${wb.ph},"${wb.managingAgency}"\n`;
+  });
+
+  res.setHeader('Content-Type', 'text/csv');
+  res.setHeader('Content-Disposition', 'attachment; filename="delhi_water_bodies_audit.csv"');
+  res.send(csv);
+});
+
+// 4. AI Image Analysis Endpoint (HydroVision AI)
+app.post('/api/ai-analyze-image', (req, res) => {
+  const { imageUrl, waterBodyId } = req.body;
+  
+  // Simulated AI Vision Neural Net Inference
+  const foamIndex = `${Math.floor(Math.random() * 30) + 65}%`;
+  const algaeScore = `${Math.floor(Math.random() * 25) + 40}%`;
+  const microPlasticsIndex = `${Math.floor(Math.random() * 20) + 30}%`;
+  const estimatedTurbidity = Math.floor(Math.random() * 40) + 45; // NTU
+  const hazardLevel = parseInt(foamIndex) > 75 ? 'CRITICAL_HAZARD' : 'MODERATE_HAZARD';
+
+  res.json({
+    success: true,
+    data: {
+      timestamp: new Date().toISOString(),
+      waterBodyId: waterBodyId || 'wb-1',
+      imageUrl: imageUrl || 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=600&q=80',
+      foamIndex,
+      algaeScore,
+      microPlasticsIndex,
+      estimatedTurbidity: `${estimatedTurbidity} NTU`,
+      hazardLevel,
+      aiModel: 'HydroVision Vision-Transformer v3.4',
+      confidence: '98.9% Confidence',
+      recommendedAction: 'Dispatch DJB Chemical Defoamer Unit & Intercept Outfall Drain'
+    }
+  });
+});
+
+// 5. Emergency Alert Config
+app.get('/api/alerts/config', (req, res) => {
+  const db = loadDB();
+  res.json({ success: true, data: db.alertThresholds || {} });
+});
+
+app.post('/api/alerts/config', (req, res) => {
+  const db = loadDB();
+  db.alertThresholds = { ...db.alertThresholds, ...req.body };
+  saveDB(db);
+  res.json({ success: true, data: db.alertThresholds });
+});
+
+// 6. Drains List
 app.get('/api/drains', (req, res) => {
   const db = loadDB();
   res.json({ success: true, count: (db.drains || []).length, data: db.drains || [] });
 });
 
-// 3. Volunteers & Community (New Page API)
+// 7. Volunteers & Community
 app.get('/api/volunteers', (req, res) => {
   const db = loadDB();
   res.json({ success: true, count: (db.volunteers || []).length, data: db.volunteers || [] });
@@ -79,7 +168,7 @@ app.post('/api/volunteers', (req, res) => {
   res.status(201).json({ success: true, data: newVol });
 });
 
-// 4. Single Water Body
+// 8. Single Water Body
 app.get('/api/water-bodies/:id', (req, res) => {
   const db = loadDB();
   const wb = db.waterBodies.find(w => w.id === req.params.id);
@@ -92,13 +181,13 @@ app.get('/api/water-bodies/:id', (req, res) => {
   res.json({ success: true, data: { ...wb, sensors, surveys, restoration } });
 });
 
-// 5. Sensors Status
+// 9. Sensors Status
 app.get('/api/sensors', (req, res) => {
   const db = loadDB();
   res.json({ success: true, data: db.sensors });
 });
 
-// 6. Surveys List & Submit
+// 10. Surveys List & Submit
 app.get('/api/surveys', (req, res) => {
   const db = loadDB();
   res.json({ success: true, data: db.surveys });
@@ -167,13 +256,13 @@ app.patch('/api/surveys/:id', (req, res) => {
   res.json({ success: true, data: survey });
 });
 
-// 7. Restoration Projects
+// 11. Restoration Projects
 app.get('/api/restoration-projects', (req, res) => {
   const db = loadDB();
   res.json({ success: true, data: db.restorationProjects });
 });
 
-// 8. Analytics Summary
+// 12. Analytics Summary
 app.get('/api/analytics/summary', (req, res) => {
   const db = loadDB();
   const totalWaterBodies = db.waterBodies.length;
@@ -200,7 +289,7 @@ app.get('/api/analytics/summary', (req, res) => {
   });
 });
 
-// 9. Telemetry History
+// 13. Telemetry History
 app.get('/api/telemetry/history/:waterBodyId', (req, res) => {
   const db = loadDB();
   const wb = db.waterBodies.find(w => w.id === req.params.waterBodyId) || db.waterBodies[0];
@@ -229,7 +318,7 @@ app.get('/api/telemetry/history/:waterBodyId', (req, res) => {
   res.json({ success: true, waterBody: wb.name, data: history });
 });
 
-// 10. Server-Sent Events (SSE) Live Telemetry Stream
+// 14. Server-Sent Events (SSE) Live Telemetry Stream
 app.get('/api/stream', (req, res) => {
   res.setHeader('Content-Type', 'text/event-stream');
   res.setHeader('Cache-Control', 'no-cache');

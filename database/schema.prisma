@@ -1,0 +1,78 @@
+// Prisma Schema for Delhi Water Bodies Real-Time Monitoring & Survey System
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./delhi_water_bodies.db"
+}
+
+model WaterBody {
+  id              String               @id @default(uuid())
+  code            String               @unique
+  name            String
+  type            String
+  zone            String
+  lat             Float
+  lng             Float
+  areaHectares    Float
+  wqiScore        Int
+  wqiStatus       String
+  ph              Float
+  dissolvedOxygen Float
+  bod             Float
+  turbidity       Int
+  temp            Float
+  heavyMetalsPpm  Float
+  flowRateCusec   Int
+  managingAgency  String
+  lastUpdated     DateTime             @default(now())
+  sensors         SensorNode[]
+  surveys         SurveyReport[]
+  restorations    RestorationProject[]
+}
+
+model SensorNode {
+  id          String    @id @default(uuid())
+  waterBodyId String
+  name        String
+  type        String
+  status      String
+  battery     Int
+  signal      String
+  waterBody   WaterBody @relation(fields: [waterBodyId], references: [id], onDelete: Cascade)
+}
+
+model SurveyReport {
+  id             String    @id @default(uuid())
+  waterBodyId    String
+  reporterName   String
+  phone          String?
+  category       String
+  severity       String
+  location       String
+  lat            Float
+  lng            Float
+  description    String
+  aiFoamIndex    String?
+  aiAlgaeScore   String?
+  photoUrl       String
+  status         String    @default("Pending Verification")
+  assignedAgency String?
+  createdAt      DateTime  @default(now())
+  waterBody      WaterBody @relation(fields: [waterBodyId], references: [id], onDelete: Cascade)
+}
+
+model RestorationProject {
+  id               String    @id @default(uuid())
+  waterBodyId      String
+  title            String
+  agency           String
+  budgetCrores     Float
+  progressPercent  Int
+  status           String
+  targetCompletion String
+  waterBody        WaterBody @relation(fields: [waterBodyId], references: [id], onDelete: Cascade)
+}

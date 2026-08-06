@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { HashRouter, Routes, Route, Navigate } from 'react-router-dom';
 import Navbar from './components/Navbar';
 import HeaderStats from './components/HeaderStats';
 import DelhiMap from './components/DelhiMap';
@@ -355,8 +355,8 @@ function MainAppLayout() {
 
 export default function App() {
   return (
-    <BrowserRouter>
+    <HashRouter>
       <MainAppLayout />
-    </BrowserRouter>
+    </HashRouter>
   );
 }
